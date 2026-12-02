@@ -1,31 +1,63 @@
 # SoundGig Studio Wiki
 
-Welcome to the official wiki for **SoundGig Studio** — a portable live keyboard workstation built by solo developer and musician **Erwin Wilson Ceniza**.
+Welcome to the official documentation and engineering wiki for **SoundGig Studio** — a portable live keyboard workstation built by solo developer and musician **Erwin Wilson Ceniza**.
 
-> **Current Release:** [`v2.4.0`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.0) (Build `13` · Android `versionCode 20400` · `2026-12-01`)
+> **Current Production Release:** [`v2.4.0`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.0) · Build `13` (`2026-12-01`) · Android `versionCode 20400`
 
 ---
 
-## What is SoundGig Studio?
+## Project Vision
 
-SoundGig Studio pairs a dense, stage-ready workstation UI (**Vite ES6 + CSS3**) with a real-time native **Rust DSP audio engine** (`soundgig-core`) on **Windows 10/11 (x64, Tauri v2 + WASAPI)** and **Android 8.0+ (ARM64, Oboe/AAudio)**, with an automatic **Web Audio** fallback for browser-only sessions.
+SoundGig Studio bridges two crafts: **real-time systems/audio engineering** and **live keyboard performance**.
 
-It is designed for performers who want their sounds, layers, splits, effects, grooves, chord pads, tonic drone, backing deck, and live controls in one familiar rig across laptop and tablet.
+The goal is simple: sit down with a Windows laptop or an Android tablet, plug in a USB MIDI controller (or play directly on the multi-touch keybed), and have your sounds, 4-timbre combis, splits, FX chains, tonic drone, grooves, chord pads, backing player, and emergency recovery controls ready in one consistent workstation.
 
-## Key Highlights (`v2.4.0`)
+---
 
-- **Native Rust Audio Core (`soundgig-core`):** 64-voice polyphonic rompler (lossless 16-bit `.sgig` banks, 4-point Catmull-Rom interpolation), 3-osc + 5-voice SuperSaw VA synth, studio FX rack, arpeggiator, tonic drone, 30s looper, and WAV recorder tap — all communicating over lock-free bounded `rtrb` SPSC rings with deferred-drop reclamation.
-- **Stage-First HUD & Search:** Always-visible active-rig chip, sticky `PANIC` button with mobile-tab fallback, named active tools readout, Dark Studio & Sunlight Light contrast tokens, unified stroke SVG icons (zero OS emojis), and a top-anchored `visualViewport`-aware **Patch Search Sheet**.
-- **Per-Patch FX Version History:** Bounded per-patch FX snapshots with automatic v1 migration, live preview/restore, **Keep** protection, and confirmed deletion.
-- **Tactile Live Workspaces:** 4-timbre **STAGE** mixer with 8 scenes & recessed fader wells, **SPLIT** live 88-key dual-zone map, **CHORDS** MPC pads, **GROOVES** (12 synchronized loops + ergonomic 4×4 MPC finger-drumming Drum Kits), **DEMO** piano tutor, and **PLAYER** backing media deck.
-- **Tablet Touch Ergonomics:** Multi-touch keybed with isolated Kaoss X/Y Pad and toggleable magnified Pitch/Mod Performance Wheels.
+## High-Level System Overview
 
-## Wiki Contents
+```mermaid
+flowchart TD
+    UI["Studio Workstation UI (Vite ES6 + CSS3)<br/>Stage HUD · 8 Workspaces · Multi-Touch Keybed · Kaoss X/Y"]
 
-| Page | What You'll Find |
+    UI -->|"Windows: Allow-Listed Tauri v2 IPC"| WIN["Windows Native Host<br/>soundgig-tauri + soundgig-host<br/>WASAPI (cpal) + USB MIDI (midir)"]
+    UI -->|"Android: Origin-Locked @JavascriptInterface -> JNI"| AND["Android Native Host<br/>Kotlin + C++ SoundGigOboe<br/>Oboe/AAudio + Android USB/OTG MIDI"]
+    UI -.->|"Browser-Only Fallback"| WEB["Web Audio API Fallback<br/>JS PCM/Synth + FxRackManager + Web MIDI"]
+
+    WIN -->|"Lock-Free rtrb SPSC Rings"| CORE["soundgig-core (Real-Time Rust DSP)<br/>64-Voice Rompler · VA Synth · FX Rack · Drone · Looper · Arp"]
+    AND -->|"38-Symbol C-ABI (soundgig-ffi) + rtrb SPSC"| CORE
+
+    CORE --> OUT_W["WASAPI Audio Out (Windows)"]
+    CORE --> OUT_A["Oboe / AAudio Out (Android)"]
+```
+
+---
+
+## What's Inside `v2.4.0`
+
+| Area | Highlights |
 |---|---|
-| **[Architecture & Audio Engine](Architecture-and-Audio-Engine)** | Native vs. browser signal flow, Rust workspace crates, real-time audio invariants, and the shared `2.2` master-gain contract. |
-| **[Live Stage & Workspace Guide](Live-Stage-and-Workspace-Guide)** | Walkthrough of the Stage HUD, all 8 workspace tabs, multi-touch keyboard, Kaoss X/Y Pad, and Android ergonomics. |
-| **[Installation & Releases](Installation-and-Releases)** | Official `v2.4.0` downloads (Windows Setup `.exe`, Windows Portable `.7z`, Signed Android APK), SHA-256 verification, and local build commands. |
-| **[Development & Testing](Development-and-Testing)** | Repository layout, UI module boundaries, CSS partial architecture, verification gates, and agent/LLM documentation map. |
-| **[Licensing & Legal](Licensing-and-Legal)** | Source-available `LICENSE` terms, code-vs-audio boundaries (`NOTICE.md`), trademark disclaimer, and contributing guidelines. |
+| **Native Audio Engine** | Lock-free Rust DSP core (`soundgig-core`) with 64-voice lossless `i16` `.sgig` rompler, 3-osc + 5-voice SuperSaw VA synth, studio FX rack, arpeggiator, continuous tonic drone, 30s stereo looper, and WAV recorder tap. |
+| **Core Platform Audio APIs** | **Windows:** WASAPI via `cpal` on a dedicated `soundgig-wasapi-host` thread with seamless device-switch recovery. **Android:** Google Oboe (`AAudio` Exclusive, `Usage::Game`) via 38-symbol C-ABI (`libsoundgig_ffi.so`). **Browser:** Web Audio API fallback. |
+| **Stage-First HUD** | Direction **A + B-lite** layout: always-visible active sound, active-rig chip, master volume, sticky `PANIC` (+ mobile fallback), named active tools readout, top-anchored `visualViewport`-aware Patch Search Sheet, Dark Studio & Sunlight Light contrast tokens, and unified stroke SVG icons. |
+| **FX & Patch Memory** | Per-patch FX version history (schema v2 with automatic v1 migration, preview/restore, **Keep** protection, confirmed deletion) and deterministic async preset switching. |
+| **Performance Workspaces** | 4-timbre **STAGE** mixer (8 scenes), **SPLIT** live 88-key dual-zone map, **CHORDS** MPC pads, **GROOVES** (12 synchronized loops + 4×4 MPC finger-drumming Drum Kits), **DEMO** piano tutor, and **PLAYER** OLED media deck. |
+| **Security & Licensing** | Tauri v2 CSP + `withGlobalTauri: false`, allow-listed IPC, per-file canonical media grants, Ed25519 offline signed licensing with DPAPI/Keystore tamper-resistant vault, plus clear `LICENSE` (source-available) and `NOTICE.md` (audio/trademark separation). |
+
+---
+
+## Wiki Navigation
+
+### For Performers
+- **[Live Stage & Workspace Guide](Live-Stage-and-Workspace-Guide)** — Complete guide to the Stage HUD, all 8 workspace tabs, multi-touch keyboard, Kaoss X/Y Pad, and Android tablet ergonomics.
+- **[Sound Engine & FX Reference](Sound-Engine-and-FX-Reference)** — Deep dive into the 64-voice rompler, VA synth, Tonic Drone, Arpeggiator, Looper, 12 Groove Loops, 4×4 MPC Drum Kits, FX signal chain, and Per-Patch FX History.
+
+### Engineering Deep Dives
+- **[Architecture & Audio Engine](Architecture-and-Audio-Engine)** — Full signal flow, Core Audio APIs (**WASAPI**, **Oboe/AAudio**, **Web Audio**, **midir / Android MIDI**), 6-crate Rust workspace, lock-free SPSC rings, 38-symbol C-ABI FFI invariants, and the 6-host `2.2` master-gain contract.
+- **[Android & Touch Engineering](Android-and-Touch-Engineering)** — Android JNI/Oboe pipeline, lazy `.sgig` bank extraction, multi-touch keybed geometry caching, Kaoss X/Y touch isolation, soft-keyboard handling, and known device notes (`N-1`).
+- **[Security & Licensing Architecture](Security-and-Licensing-Architecture)** — CSP/XSS hardening, allow-listed native bridges, `MediaGrantRegistry`, Ed25519 + DPAPI/Keystore vault design, and automated security suites.
+
+### Build, Quality & Legal
+- **[Installation & Releases](Installation-and-Releases)** — Official `v2.4.0` installers, SHA-256 checksums, Android release certificate verification, and building from source.
+- **[Development & Testing](Development-and-Testing)** — Repo layout, UI module & CSS 8-partial boundaries, Vitest + Rust + RT-alloc + Android Gradle verification gates, 6 synchronized version sources, and LLM/Agent skill architecture.
+- **[Licensing & Legal](Licensing-and-Legal)** — Source-available `LICENSE`, `NOTICE.md` code-vs-audio separation, trademark disclaimer, third-party dependencies, and contributions.
