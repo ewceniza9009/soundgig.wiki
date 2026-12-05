@@ -2,7 +2,7 @@
 
 Welcome to the official documentation and engineering wiki for **SoundGig Studio** — a portable live keyboard workstation built by solo developer and musician **Erwin Wilson Ceniza**.
 
-> **Current Production Release:** [`v2.4.0`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.0) · Build `13` (`2026-12-01`) · Android `versionCode 20400`
+> **Current Production Release:** [`v2.4.2`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.2) · Build `15` (`2026-12-05`) · Android `versionCode 20402`
 
 ---
 
@@ -33,7 +33,7 @@ flowchart TD
 
 ---
 
-## What's Inside `v2.4.0`
+## What's Inside `v2.4.2`
 
 | Area | Highlights |
 |---|---|
@@ -58,6 +58,7 @@ flowchart TD
 - **[Security & Licensing Architecture](Security-and-Licensing-Architecture)** — CSP/XSS hardening, allow-listed native bridges, `MediaGrantRegistry`, Ed25519 + DPAPI/Keystore vault design, and automated security suites.
 
 ### Build, Quality & Legal
-- **[Installation & Releases](Installation-and-Releases)** — Official `v2.4.0` installers, SHA-256 checksums, Android release certificate verification, and building from source.
-- **[Development & Testing](Development-and-Testing)** — Repo layout, UI module & CSS 8-partial boundaries, Vitest + Rust + RT-alloc + Android Gradle verification gates, 6 synchronized version sources, and LLM/Agent skill architecture.
+- **[Installation & Releases](Installation-and-Releases)** — Official `v2.4.2` installers, SHA-256 checksums, Android release certificate verification, and building from source.
+- **[Development & Testing](Development-and-Testing)** — Repo layout, contributor toolchain, UI module & CSS boundaries, frontend/Rust/Android verification gates, version sources, and LLM/Agent skill architecture.
+- **[Contributing guide](https://github.com/ewceniza9009/soundgig/blob/main/CONTRIBUTING.md)** and [pull request template](https://github.com/ewceniza9009/soundgig/blob/main/.github/PULL_REQUEST_TEMPLATE.md) — contribution workflow, project guardrails, and PR checklist.
 - **[Licensing & Legal](Licensing-and-Legal)** — Source-available `LICENSE`, `NOTICE.md` code-vs-audio separation, trademark disclaimer, third-party dependencies, and contributions.

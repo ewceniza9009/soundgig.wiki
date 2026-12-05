@@ -22,13 +22,16 @@ soundgig/
 │   │   ├── css/              # theme.css, light-app.css, workstation.css (8 ordered partials), triton.css, keyboard.css
 │   │   ├── storage/          # fx-patch-memory.js (schema v2 per-patch FX history)
 │   │   └── utils/            # icons.js (unified SVG icon library), escape-html.js, keyboard-note-helper.js
-│   └── tests/                # 22 Vitest suites (93 tests)
+│   └── tests/                # Vitest suites for UI, audio controls, security, and invariants
 ├── android/                  # Kotlin + Jetpack Compose + C++ SoundGigOboe (Oboe/AAudio) + JNI
 ├── docs/                     # Architecture, audio-path matrix, FFI invariants, RT audit, UI module boundaries, runbook, LLM guide
 ├── .opencode/skills/         # soundgig-implementation & soundgig-studio-ui project skills
 ├── LICENSE                   # Source-available license (code only)
 └── NOTICE.md                 # Audio asset boundaries, trademark disclaimer, third-party notices
 ```
+
+For contribution workflow, development areas, tool prerequisites, and project
+guardrails, start with [`CONTRIBUTING.md`](https://github.com/ewceniza9009/soundgig/blob/main/CONTRIBUTING.md).
 
 ---
 
@@ -60,8 +63,15 @@ Documented in full in `docs/ui-module-boundaries.md`:
 Run from the repository root before opening any PR:
 
 ```powershell
-# 1. Studio frontend tests (22 files / 93 tests), Vite production build, and dependency audit
-cd studio; npm ci; npm test; npm run build; npm audit --audit-level=high; cd ..
+# 1. Studio frontend lint, typecheck, tests, production build, and dependency audit
+cd studio
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm audit --audit-level=high
+cd ..
 
 # 2. Rust formatting, strict Clippy (-D warnings), workspace tests, and host all-features tests
 cargo fmt --all -- --check
@@ -96,8 +106,8 @@ cd ..
 
 Enforced automatically by `studio/tests/docs-and-version-consistency.test.js` (all six must move together on every release):
 
-1. `Cargo.toml` (`[workspace.package] version`) + `Cargo.lock`
-2. `studio/package.json` + `studio/package-lock.json`
+1. `Cargo.toml` (`[workspace.package] version`)
+2. `studio/package.json`
 3. `studio/src/version.js` (`APP_VERSION`, `BUILD_NUMBER`, `BUILD_DATE`)
 4. `crates/soundgig-tauri/tauri.conf.json`
 5. `android/app/build.gradle.kts` (`versionName` & monotonic `versionCode`)
@@ -107,9 +117,21 @@ Enforced automatically by `studio/tests/docs-and-version-consistency.test.js` (a
 
 ## 5. AI / LLM Knowledge Base & Project Skills
 
-This repository maintains committed, cross-tool engineering guidance so any developer or AI coding agent inherits the exact same `v2.4.0` invariants:
+This repository maintains committed, cross-tool engineering guidance so any developer or AI coding agent inherits the same project invariants:
 
 - **`docs/LLM_PROJECT_GUIDE.md`** — Canonical accumulated knowledge base (read first).
 - **`AGENTS.md`** — Auto-loaded non-negotiable guardrails and active baseline.
 - **`.opencode/skills/soundgig-implementation/SKILL.md`** — Implementation workflow, RT/DSP/FFI rules, audio-symptom evidence protocol, and release packaging workflow.
 - **`.opencode/skills/soundgig-studio-ui/SKILL.md`** — Studio UI tokens, SVG icon library, CSS partial architecture, and multi-touch/Kaoss X/Y invariants.
+
+---
+
+## 6. Contributor Workflow
+
+1. Read [`CONTRIBUTING.md`](https://github.com/ewceniza9009/soundgig/blob/main/CONTRIBUTING.md), [`AGENTS.md`](https://github.com/ewceniza9009/soundgig/blob/main/AGENTS.md), and [`docs/LLM_PROJECT_GUIDE.md`](https://github.com/ewceniza9009/soundgig/blob/main/docs/LLM_PROJECT_GUIDE.md) before changing code.
+2. Keep changes focused. For a larger proposal, discuss the approach in an issue before implementation.
+3. Use Node.js 22 for Studio work and stable Rust with `rustfmt` and `clippy` for Rust work. Android or packaging toolchains are needed only for changes targeting those platforms.
+4. Run the relevant checks above and the applicable platform-specific gates in [`docs/runbook.md`](https://github.com/ewceniza9009/soundgig/blob/main/docs/runbook.md).
+5. Open a pull request using the repository [PR template](https://github.com/ewceniza9009/soundgig/blob/main/.github/PULL_REQUEST_TEMPLATE.md). Include the problem/evidence, exact verification commands and results, and remaining risks.
+
+Never include secrets, signing material, private `untracked/` files, or unverified audio assets. Changes to gain mapping, limiter/soft-clip behavior, real-time callback guarantees, versions, or published releases require explicit owner approval.

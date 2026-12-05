@@ -19,5 +19,5 @@
 
 ---
 
-**Current Release:** [`v2.4.0`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.0)  
+**Current Release:** [`v2.4.2`](https://github.com/ewceniza9009/soundgig/releases/tag/v2.4.2)
 **Repository:** [ewceniza9009/soundgig](https://github.com/ewceniza9009/soundgig)
