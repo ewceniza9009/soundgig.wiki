@@ -37,8 +37,8 @@ All product names, hardware synthesizer models, instrument brands, and musical s
 ## 4. Third-Party Open-Source Dependencies
 
 SoundGig Studio builds on open-source packages declared in:
-- `Cargo.toml` / `Cargo.lock` (Rust, Tauri v2, `cpal`, `midir`, `rtrb`, `symphonia`, `ed25519-dalek`, etc.)
-- `studio/package.json` / `studio/package-lock.json` (Vite, Vitest)
+- `Cargo.toml` / `Cargo.lock` (Rust, Tauri v2, `cpal`, `midir`, `rtrb`, `symphonia`, `ed25519-dalek`, etc. — workspace `license-file = "LICENSE"`)
+- `studio/package.json` / `studio/package-lock.json` (Vite 8, Vitest, Biome, TypeScript `@ts-check`)
 - `android/app/build.gradle.kts` (Google Oboe, AndroidX / Jetpack Compose)
 
 Each dependency remains governed by its own open-source license. See [`NOTICE.md`](https://github.com/ewceniza9009/soundgig/blob/main/NOTICE.md) for the full notice.

@@ -21,9 +21,10 @@ Oboe AAudio Stream (Exclusive, Usage::Game) ◄── soundgig-core::Engine::ren
 
 ### Key Android Native Engineering Details
 - **Zero-JSON Direct JNI Hot Paths:** Touch-keyboard note events (`noteOn`, `noteOff`, `pitchBend`, `modWheel`) use direct primitive `@JavascriptInterface` methods in `MainActivity.kt`, eliminating JSON serialization overhead during rapid multi-finger glissandos.
-- **Oboe / AAudio Configuration (`oboe_engine.cpp`):** Uses Google Oboe targeting `AAudio` Exclusive mode with `Usage::Game` and `3x` burst sizing on `<= 128`-frame bursts, calling `soundgig_engine_render` directly inside `onAudioReady` with zero allocations.
-- **Lazy On-Demand `.sgig` Extraction:** Bundles all 342 lossless `.sgig` banks inside the APK (`arm64-v8a`, `< 2 GiB`) and extracts banks lazily on demand with latest-wins patch coalescing so fast patch browsing never stalls the audio thread.
-- **Android Hardware USB/OTG MIDI:** `MidiInputManager.kt` listens to `android.media.midi` and routes hardware controller events directly to `NativeAudio` JNI.
+- **Oboe / AAudio Configuration (`oboe_engine.cpp`):** Uses Google Oboe targeting `AAudio` Exclusive mode with `Usage::Game` and `3x` burst sizing on `<= 128`-frame bursts; `onAudioReady` uses non-blocking `std::shared_lock(..., std::try_to_lock)` on `mEngineLock` (zeroing on contention) and calls `soundgig_engine_render` with zero allocations. `oboe_engine.cpp` also caches and reapplies both master gain (`3.4` ceiling) and FX JSON across stream restarts.
+- **Lazy On-Demand `.sgig` Extraction:** Bundles all 343 lossless `.sgig` banks inside the APK (`arm64-v8a`, `< 2 GiB`) and extracts banks lazily on demand with latest-wins patch coalescing so fast patch browsing never stalls the audio thread.
+- **Android Hardware USB/OTG MIDI:** `MidiInputManager.kt` listens to `android.media.midi`, routes hardware controller events directly to `NativeAudio` JNI, and forwards telemetry CC and program changes into Studio's MIDI Smart Auto-Learn control plane.
+- **Single-Source Catalog & Fail-Closed Signing (`build.gradle.kts`):** Syncs `assets/triton_programs.json` into Android assets during Gradle `preBuild` (`syncTritonProgramsAsset`) and enforces fail-closed release signing.
 - **120Hz/144Hz WebView GPU Acceleration:** `html.sg-android-native` disables expensive full-screen `backdrop-filter` GPU readbacks on Android WebView so touch feedback and scrolling stay crisp.
 
 ---
@@ -40,7 +41,7 @@ Hard-won invariants enforced in `studio/src/components/virtual-keyboard.js` and 
    - `xy-pad-ui.js` stops propagation of touch, pointer, and mouse events on `#xy-pad-mount` and cleans up all listeners in `destroy()`.
 4. **Android HUD & Soft-Keyboard Ergonomics:**
    - **Top-Anchored Patch Search Sheet (`#triton-search-sheet`):** Tracks `visualViewport` with 1-tap category chips so Android's virtual keyboard never crushes patch results.
-   - **Cleaned-Up Keyboard Strip:** Redundant mini `PITCH / MOD / AIR` bar removed in favor of the toggleable magnified `WHEELS` panel (`#hud-wheels-btn`); desktop-only `?` shortcuts button and `CURVE (LIN / PUNCH / SOFT)` strip (`.velocity-curve-unit`) are hidden on Android (`html.sg-android-native`).
+   - **Cleaned-Up Keyboard Strip:** Redundant mini `PITCH / MOD / AIR` bar removed in favor of the toggleable magnified `WHEELS` panel (`#hud-wheels-btn`); desktop-only `?` shortcuts button, fullscreen toggle, and `CURVE (LIN / PUNCH / SOFT)` strip (`.velocity-curve-unit`) are hidden on Android (`html.sg-android-native`).
    - **Coarse-Pointer Touch Targets:** Compact HUD chips expand their tap area via `::after` pseudo-elements on touchscreens.
 
 ---

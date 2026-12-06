@@ -35,7 +35,7 @@ Because SoundGig Studio is designed for offline stages and controlled sharing wi
 - **Anti-Tamper & Honest Clock Rollback:**
   - Deleting a vault when an OS anchor exists is detected as tampered and **never** resets or mints a fresh trial.
   - System clock rollbacks are detected honestly rather than silently extending expired trials.
-- **Private Signing Material Hygiene:** Keystores, passwords, and `.env` files live strictly in gitignored `untracked/` on the maintainer's machine and are never committed, echoed in logs, or uploaded.
+- **Private Signing Material Hygiene & Fail-Closed Release Signing:** Keystores, passwords, and `.env` files live strictly in gitignored `untracked/` on the maintainer's machine and are never committed, echoed in logs, or uploaded. `android/app/build.gradle.kts` enforces fail-closed release signing — `assembleRelease`, `bundleRelease`, and `packageRelease` abort if the release keystore env vars are missing unless `-PallowDebugReleaseSigning=true` is explicitly passed for a throwaway local/CI verification build.
 
 ---
 
@@ -46,3 +46,4 @@ Because SoundGig Studio is designed for offline stages and controlled sharing wi
 - `crates/soundgig-tauri` security tests — DPAPI vault round-trip, missing/tampered vault anti-reset, buffer-frame whitelist, `MediaGrantRegistry` per-file/revocation/traversal checks.
 - `crates/soundgig-host` licensing tests — Ed25519 signature verification, machine-code stability, expiry & clock-rollback checks.
 - `npm audit --audit-level=high` — Must report `0` high/critical vulnerabilities before every PR and release.
+- **CI Security Job (`.github/workflows/ci.yml`):** Enforces `npm audit --audit-level=high`, RustSec audit, tracked `Cargo.lock`, and blocks keystores, `untracked/`, or private-key material from entering the git index.

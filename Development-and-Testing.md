@@ -10,9 +10,11 @@ soundgig/
 │   ├── soundgig-core/        # Real-time lock-free Rust DSP (64 voices, VA, FX, drone, arp, looper, recorder)
 │   ├── soundgig-host/        # Windows WASAPI (cpal), midir USB MIDI, LRU .sgig bank cache, media decode, licensing
 │   ├── soundgig-ffi/         # 38-symbol C-ABI (libsoundgig_ffi.so) for Android
-│   ├── soundgig-tauri/       # Windows Tauri v2 host, IPC allow-list, EngineSnapshot, MediaGrantRegistry, DPAPI vault
+│   ├── soundgig-tauri/       # Windows Tauri v2 host, IPC allow-list, EngineSnapshot, MediaGrantRegistry, DPAPI vault (gen/schemas is auto-generated & gitignored)
 │   ├── soundgig-packer/      # Offline .sgig bank packer CLI
 │   └── soundgig-desktop/     # Standalone native desktop harness + shared chord/demo DBs
+├── assets/
+│   └── triton_programs.json  # Single-source Triton program catalog synced to Studio and Android
 ├── studio/
 │   ├── src/
 │   │   ├── app.js            # Workstation entrypoint
@@ -20,9 +22,10 @@ soundgig/
 │   │   ├── audio/            # rust-native-bridge.js, master-volume.js, audio-core.js, multi-layer-engine.js, fx-rack-manager.js
 │   │   ├── components/       # gig-hud.js (+ hud/), multi-layer-ui.js (+ multilayer/), triton-workstation-ui.js, virtual-keyboard.js, xy-pad-ui.js
 │   │   ├── css/              # theme.css, light-app.css, workstation.css (8 ordered partials), triton.css, keyboard.css
-│   │   ├── storage/          # fx-patch-memory.js (schema v2 per-patch FX history)
+│   │   ├── midi/             # midi-learn.js, midi-controller-profiles.js, midi-manager.js, native-midi-bridge.js
+│   │   ├── storage/          # fx-patch-memory.js (schema v2 per-patch Saved FX Settings & history)
 │   │   └── utils/            # icons.js (unified SVG icon library), escape-html.js, keyboard-note-helper.js
-│   └── tests/                # Vitest suites for UI, audio controls, security, and invariants
+│   └── tests/                # 24 Vitest suites (incl. midi-smart-learn, fx-patch-memory-ui, patch-and-combi-quality, security, HUD/perf, invariants)
 ├── android/                  # Kotlin + Jetpack Compose + C++ SoundGigOboe (Oboe/AAudio) + JNI
 ├── docs/                     # Architecture, audio-path matrix, FFI invariants, RT audit, UI module boundaries, runbook, LLM guide
 ├── .opencode/skills/         # soundgig-implementation & soundgig-studio-ui project skills
@@ -94,9 +97,9 @@ cargo test --locked -p soundgig-host --all-features --test rt_midi_hotplug_audit
 cargo build --release --locked -p soundgig-ffi --target aarch64-linux-android
 .\android\gradlew.bat -p android lint test --no-daemon
 
-# Key Studio invariant suites
+# Key Studio invariant & workflow suites (24 suites total across studio/tests/)
 cd studio
-npx vitest run tests/b3-hud-workflow.test.js tests/b4-visual-design.test.js tests/b5-maintainability-char.test.js tests/pf1-hud-perf.test.js tests/security-csp-xss.test.js tests/docs-and-version-consistency.test.js
+npx vitest run tests/b3-hud-workflow.test.js tests/b4-visual-design.test.js tests/b5-maintainability-char.test.js tests/pf1-hud-perf.test.js tests/security-csp-xss.test.js tests/docs-and-version-consistency.test.js tests/midi-smart-learn.test.js tests/fx-patch-memory-ui.test.js tests/patch-and-combi-quality.test.js
 cd ..
 ```
 
